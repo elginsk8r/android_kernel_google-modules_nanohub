@@ -17,6 +17,7 @@
 #include <linux/iio/iio.h>
 #include <linux/gpio.h>
 #include <linux/module.h>
+#include <linux/version.h>
 
 #include "main.h"
 #include "comms.h"
@@ -800,7 +801,11 @@ static int nanohub_spi_probe(struct spi_device *spi)
 	return 0;
 }
 
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION (6, 1, 0))
+static void nanohub_spi_remove(struct spi_device *spi)
+#else
 static int nanohub_spi_remove(struct spi_device *spi)
+#endif
 {
 	struct nanohub_spi_data *spi_data;
 	struct iio_dev *iio_dev;
@@ -813,7 +818,11 @@ static int nanohub_spi_remove(struct spi_device *spi)
 		gpio_free(spi_data->cs);
 	}
 
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION (6, 1, 0))
+	nanohub_remove(iio_dev);
+#else
 	return nanohub_remove(iio_dev);
+#endif
 }
 
 static int nanohub_spi_suspend(struct device *dev)
