@@ -40,6 +40,7 @@
 #include <linux/time.h>
 #include <linux/uaccess.h>
 #include <linux/vmalloc.h>
+#include <linux/version.h>
 #include <uapi/linux/sched/types.h>
 
 #include "nanohub.h"
@@ -2539,7 +2540,11 @@ static int __init nanohub_init(void)
 {
 	int ret = 0;
 
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION (6, 3, 0))
+	sensor_class = class_create("nanohub");
+#else
 	sensor_class = class_create(THIS_MODULE, "nanohub");
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION (6, 3, 0)) */
 	if (IS_ERR(sensor_class)) {
 		ret = PTR_ERR(sensor_class);
 		pr_err("nanohub: class_create failed; err=%d\n", ret);
